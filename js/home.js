@@ -1,4 +1,4 @@
-/* Landing page: logo build, sliceable shelf, the orange acting out the steps, blend lab, kit teaser, stacked marquee. */
+/* Landing page: logo build, sliceable shelf, the orange acting out the steps, blend lab, kit teaser. */
 (() => {
   const F = window.Fresh, { h, s, PRODUCE, KITS, tok } = F;
   const $ = id => document.getElementById(id);
@@ -100,5 +100,4 @@
   /* teaser + marquee */
   KITS.slice(0, 4).forEach(k => $('teaser').append(F.kitCard(k, { teaser: true })));
   F.firstView($('teaser'), () => F.sliceWave($('teaser').children, { step: 130, hold: 700 }));
-  F.stackMarquee($('stack'), 3);
 })();
