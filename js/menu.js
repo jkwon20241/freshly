@@ -43,7 +43,6 @@
       h('div', { class: 'sheet-grid' },
         h('div', { class: 'sheet-art cuttable', style: { '--kc': tok(kit.bg), '--kb': tok(kit.block) } }, F.icon(kit.hero, { grain: true })),
         h('div', { class: 'sheet-body' },
-          h('p', { class: 'eyebrow', text: 'Picked ripe · Frozen fast' }),
           h('h2', { id: 'sheet-title', text: kit.name }),
           h('p', { text: kit.desc + ' Cut at peak and frozen the same day.' }),
           h('div', { class: 'facts' }, stat(kit.cal, 'calories'), stat(kit.fiber + ' g', 'fiber'), stat(kit.protein + ' g', 'protein'), stat(kit.carbs + ' g', 'carbs')),
