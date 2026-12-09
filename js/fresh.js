@@ -154,9 +154,8 @@
     const open = teaser
       ? h('a', { class: 'open cuttable', href: `menu.html#kit-${kit.id}` })
       : h('button', { class: 'open cuttable', type: 'button', 'aria-haspopup': 'dialog', onclick: () => onOpen && onOpen(kit) });
-    open.append(h('h3', { text: kit.name }), h('p', { class: 'desc', text: kit.desc }), icon(kit.hero, { class: 'hero-ico' }));
-    return h('article', { class: 'kit', id: `kit-${kit.id}`, 'data-tags': kit.tags.join(' '), style: { '--kc': tok(kit.bg), '--ki': tok(kit.ink), '--kb': tok(kit.block) } },
-      h('div', { class: 'lid' }, wordmark(), h('span', { text: 'Picked ripe · Frozen fast' })),
+    open.append(icon(kit.hero, { class: 'hero-ico' }), h('h3', { text: kit.name }), h('p', { class: 'desc', text: kit.desc }));
+    return h('article', { class: 'kit', id: `kit-${kit.id}`, 'data-tags': kit.tags.join(' '), style: { '--kb': tok(PRODUCE[kit.hero].color) } },
       open,
       h('div', { class: 'foot' }, h('span', { class: 'meta', text: `${kit.cal} cal · ${kit.fiber} g fiber` }), teaser ? h('a', { class: 'add', href: `menu.html#kit-${kit.id}`, style: { textDecoration: 'none' }, text: 'See kit' }) : stepper(kit)));
   }

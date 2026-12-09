@@ -31,7 +31,7 @@
   const acts = steps.map((st, i) => {
     const o = F.orange({ viewBox: '-200 -60 640 400' });
     const act = () => { clearTimeout(gap); waiting = i; turn = (i + 1) % steps.length; o.play(st.move, () => { if (relay && waiting === i) gap = setTimeout(() => acts[turn](), 380); }); };
-    const card = h('li', { class: `step ${st.tone}`, tabindex: '0' },
+    const card = h('li', { class: 'step', tabindex: '0' },
       h('span', { class: 'num', text: `Step ${i + 1}` }), h('div', { class: 'step-art' }, o.svg), h('h3', { text: st.title }), h('p', { text: st.text }));
     card.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') act(); });
     card.addEventListener('focus', act); card.addEventListener('click', act);
