@@ -66,15 +66,30 @@
     svg.append(bowl, dome, leaf);
     return svg;
   }
+  // Scan grain: the surface of a real scan (peel pores, seeds, veins), stripped of its own color and light,
+  // laid over the flat brand color inside the shape. The colors stay blocked; only the texture comes through.
+  const GRAIN = new Set(['apple', 'orange', 'lemon', 'blueberry', 'carrot', 'beet', 'strawberry', 'kale', 'cucumber']);
+  const boxes = {};
+  function boxOf(key, d) {                                   // the drawn extent of a shape, measured once
+    if (boxes[key]) return boxes[key];
+    const p = s('path', { d }), probe = s('svg', { width: 0, height: 0, style: { position: 'absolute', visibility: 'hidden' } }, p);
+    document.documentElement.append(probe); const b = p.getBBox(); probe.remove();
+    return (boxes[key] = { x: b.x, y: b.y, width: b.width, height: b.height });
+  }
+  const grain = (name, box, clip) => s('image', { class: 'grain', href: `img/scan/${name}.jpg`, ...box, preserveAspectRatio: 'none', 'clip-path': `url(#${clip})` });
+
   function icon(name, opts = {}) {
     const B = A.blocks[name]; if (!B) throw new Error('no icon ' + name);
     const mid = (B.cut[0] + B.cut[1]) / 2, id = 'ic' + (++uid);
+    const tex = opts.grain && GRAIN.has(name) ? boxOf(name, B.d) : null;
+    const half = clip => s('g', { 'clip-path': `url(#${clip})` }, s('path', { d: B.d }), tex && grain(name, tex, id + 's'));
     const svg = s('svg', { class: 'icon' + (opts.class ? ' ' + opts.class : ''), viewBox: '0 0 240 240', 'aria-hidden': 'true' },
       s('defs', {},
         s('clipPath', { id: id + 't' }, s('rect', { x: -60, y: -60, width: 360, height: mid + 60 })),
-        s('clipPath', { id: id + 'b' }, s('rect', { x: -60, y: mid, width: 360, height: 300 - mid }))),
-      s('g', { class: 'ico-bot' }, s('g', { 'clip-path': `url(#${id}b)` }, s('path', { d: B.d }))),
-      s('g', { class: 'ico-top', style: { transformOrigin: `36px ${mid}px` } }, s('g', { 'clip-path': `url(#${id}t)` }, s('path', { d: B.d }))));
+        s('clipPath', { id: id + 'b' }, s('rect', { x: -60, y: mid, width: 360, height: 300 - mid })),
+        tex && s('clipPath', { id: id + 's' }, s('path', { d: B.d }))),
+      s('g', { class: 'ico-bot' }, half(id + 'b')),
+      s('g', { class: 'ico-top', style: { transformOrigin: `36px ${mid}px` } }, half(id + 't')));
     return svg;
   }
   const arrow = (dir = 'down') => s('svg', { class: 'arrow ' + dir, viewBox: `0 0 ${A.arrow.w} ${A.arrow.h}`, 'aria-hidden': 'true' }, s('path', { d: A.arrow.d }));
@@ -152,7 +167,7 @@
     const open = teaser
       ? h('a', { class: 'open cuttable', href: `menu.html#kit-${kit.id}` })
       : h('button', { class: 'open cuttable', type: 'button', 'aria-haspopup': 'dialog', onclick: () => onOpen && onOpen(kit) });
-    open.append(icon(kit.hero, { class: 'hero-ico' }), h('h3', { text: kit.name }), h('p', { class: 'desc', text: kit.desc }));
+    open.append(icon(kit.hero, { class: 'hero-ico', grain: true }), h('h3', { text: kit.name }), h('p', { class: 'desc', text: kit.desc }));
     return h('article', { class: 'kit', id: `kit-${kit.id}`, 'data-tags': kit.tags.join(' '), style: { '--kb': tok(PRODUCE[kit.hero].color) } },
       open,
       h('div', { class: 'foot' }, h('span', { class: 'meta', text: `${kit.cal} cal · ${kit.fiber} g fiber` }), teaser ? h('a', { class: 'add', href: `menu.html#kit-${kit.id}`, style: { textDecoration: 'none' }, text: 'See kit' }) : stepper(kit)));
@@ -347,12 +362,15 @@
 
   // The orange has four moves: cut, blend, pour, deliver. Each is one pass that ends where it began,
   // so a page can chain them or fire one as feedback. The frame (viewBox) decides where "out of sight" is.
-  function orange({ viewBox = '-80 -54 400 400' } = {}) {
+  function orange({ viewBox = '-80 -54 400 400', grain: grained = false } = {}) {
     const S = A.symbol, spin = `${S.w / 2} ${S.h - S.w / 2}`, HINGE = `24 ${S.cutTop}`, LEAF = S.leafBase.join(' ');
     const [vx, , vw] = viewBox.split(' ').map(Number), off = vx + vw + 20;
-    const dome = s('path', { class: 'sym-orange', d: S.dome }), bowl = s('path', { class: 'sym-orange', d: S.bowl }), leaf = s('path', { class: 'sym-leaf', d: S.leaf });
+    const id = 'or' + (++uid), box = grained ? boxOf('symbol', S.dome + ' ' + S.bowl) : null;   // one scan across both halves
+    const half = (d, k) => s('g', {}, s('path', { class: 'sym-orange', d }), box && grain('orange', box, id + k));
+    const dome = half(S.dome, 'd'), bowl = half(S.bowl, 'b'), leaf = s('path', { class: 'sym-leaf', d: S.leaf });
     const all = s('g', {}, bowl, dome, leaf), extra = s('g', {});
-    const svg = s('svg', { class: 'sym', viewBox, 'aria-hidden': 'true' }, extra, all);
+    const defs = box && s('defs', {}, s('clipPath', { id: id + 'd' }, s('path', { d: S.dome })), s('clipPath', { id: id + 'b' }, s('path', { d: S.bowl })));
+    const svg = s('svg', { class: 'sym', viewBox, 'aria-hidden': 'true' }, defs, extra, all);
     const MOVES = {
       cut: () => gsap.timeline()                             // the lid lifts off
         .to(dome, { y: -36, rotation: -12, svgOrigin: HINGE, duration: 0.45, ease: 'back.out(2)' }, 0.05)

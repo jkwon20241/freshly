@@ -14,7 +14,7 @@
 
   /* shelf: nine blocks peeking over the edge; hover or tap slices them */
   for (const [name, p] of Object.entries(PRODUCE)) {
-    const b = h('button', { type: 'button', class: 'cuttable', 'aria-label': `Slice the ${p.label.toLowerCase()}`, 'aria-pressed': 'false', style: { color: tok(p.onDeep) } }, F.icon(name));
+    const b = h('button', { type: 'button', class: 'cuttable', 'aria-label': `Slice the ${p.label.toLowerCase()}`, 'aria-pressed': 'false', style: { color: tok(p.onDeep) } }, F.icon(name, { grain: true }));
     b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.classList.toggle('is-open'))));
     $('shelf').append(b);
   }
@@ -29,7 +29,7 @@
   ];
   let turn = 0, waiting = -1, relay = false, gap;
   const acts = steps.map((st, i) => {
-    const o = F.orange({ viewBox: '-200 -60 640 400' });
+    const o = F.orange({ viewBox: '-200 -60 640 400', grain: true });
     const act = () => { clearTimeout(gap); waiting = i; turn = (i + 1) % steps.length; o.play(st.move, () => { if (relay && waiting === i) gap = setTimeout(() => acts[turn](), 380); }); };
     const card = h('li', { class: 'step', tabindex: '0' },
       h('span', { class: 'num', text: `Step ${i + 1}` }), h('div', { class: 'step-art' }, o.svg), h('h3', { text: st.title }), h('p', { text: st.text }));
@@ -84,7 +84,7 @@
     $('closest').replaceChildren(...(best && best[1] ? ['Closest kit: ', h('a', { href: `menu.html#kit-${best[0].id}`, text: best[0].name })] : []));
   }
   for (const [name, p] of Object.entries(PRODUCE)) {
-    const b = h('button', { type: 'button', class: 'pick cuttable', 'aria-pressed': 'false', style: { '--c': tok(p.onDeep), '--c-on': tok(p.color) } }, F.icon(name), h('span', { text: p.label }));
+    const b = h('button', { type: 'button', class: 'pick cuttable', 'aria-pressed': 'false', style: { '--c': tok(p.onDeep), '--c-on': tok(p.color) } }, F.icon(name, { grain: true }), h('span', { text: p.label }));
     b.addEventListener('click', () => { blended = false; picked = picked.includes(name) ? picked.filter(x => x !== name) : [...picked, name]; render(); });
     buttons.set(name, b); $('picker').append(b);
   }

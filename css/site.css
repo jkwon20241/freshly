@@ -121,6 +121,8 @@ p { margin: 0; }
 .sym.liftable:hover .sym-leaf-g, .sym.open .sym-leaf-g { transform: translateY(-22px) rotate(-14deg); }
 
 .icon { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; }
+/* scan grain: neutral grey texture that only shades the flat color under it */
+.grain { mix-blend-mode: soft-light; opacity: .8; pointer-events: none; }
 .icon .ico-top, .icon .ico-bot { transition: transform .5s var(--spring); transform-box: view-box; }
 .cuttable:hover .sym-dome { transform: translateY(-16px) rotate(-7deg); }
 .cuttable:hover .sym-leaf-g { transform: translateY(-22px) rotate(-14deg); }

@@ -37,11 +37,11 @@
   function openSheet(kit) {
     const stat = (n, label) => h('div', {}, h('b', { text: n }), h('span', { text: label }));
     const inside = [kit.hero, ...kit.also].map(name => h('span', { class: 'cuttable', style: { display: 'grid', justifyItems: 'center', gap: '4px', width: '74px', color: tok(PRODUCE[name].color) }, tabindex: '0' },
-      F.icon(name), h('span', { style: { color: 'var(--deep)', fontSize: '.72rem', fontWeight: '600', letterSpacing: '.06em', textTransform: 'uppercase' }, text: PRODUCE[name].label })));
+      F.icon(name, { grain: true }), h('span', { style: { color: 'var(--deep)', fontSize: '.72rem', fontWeight: '600', letterSpacing: '.06em', textTransform: 'uppercase' }, text: PRODUCE[name].label })));
     sheet.replaceChildren(
       h('button', { class: 'close-x', type: 'button', 'aria-label': 'Close', text: '×', onclick: () => sheet.close() }),
       h('div', { class: 'sheet-grid' },
-        h('div', { class: 'sheet-art cuttable', style: { '--kc': tok(kit.bg), '--kb': tok(kit.block) } }, F.icon(kit.hero)),
+        h('div', { class: 'sheet-art cuttable', style: { '--kc': tok(kit.bg), '--kb': tok(kit.block) } }, F.icon(kit.hero, { grain: true })),
         h('div', { class: 'sheet-body' },
           h('p', { class: 'eyebrow', text: 'Picked ripe · Frozen fast' }),
           h('h2', { id: 'sheet-title', text: kit.name }),
