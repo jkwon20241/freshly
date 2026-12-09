@@ -122,19 +122,17 @@
     const sync = () => { const n = pill.querySelector('.n'); const c = Box.count(); if (n.textContent !== String(c)) { n.textContent = c; pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); } };
     document.addEventListener('box:change', sync); sync(); pill.classList.remove('bump');
 
-    // the footer signs off with the echo: its slats spring out of the wordmark when it scrolls into view, and when a pointer arrives
-    const sign = echoMotion();
-    const stage = h('div', { class: 'echo-stage', role: 'img', 'aria-label': 'Freshly' }, sign.svg);
-    stage.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') sign.play(); });
+    // the footer signs off with the wordmark scrolling sideways, edge to edge
+    const band = h('div', { class: 'foot-marquee', role: 'img', 'aria-label': 'Freshly' });
+    stackMarquee(band, 1);
     const foot = h('footer', { class: 'site-foot on-deep' },
-      h('div', { class: 'wrap' }, stage),
+      band,
       h('div', { class: 'wrap foot-grid' },
         h('div', {}, h('p', { class: 'eyebrow', text: 'Picked. Packed. Blended.' }),
           h('p', { class: 'fine', text: current === 'about.html' ? 'Not affiliated with Freshly or Nestlé.' : 'Design by Jennie Kwon, 2026. Not affiliated with Freshly or Nestlé.' })),
         h('nav', { 'aria-label': 'Footer' }, link('index.html', 'Home'), link('menu.html', 'Kits'), link('about.html', 'About'))),
       current === 'about.html' ? h('div', { class: 'wrap' }, h('p', { class: 'foot-credit' }, 'Designed by Jennie Kwon · ', h('a', { href: 'https://www.jennienhynkwon.work/', target: '_blank', rel: 'noopener', text: 'jennienhynkwon.work ↗' }))) : null);
     document.body.append(foot);
-    firstView(stage, sign.play);
   }
 
 
@@ -397,30 +395,6 @@
     }, i * step));
   }
 
-  // Echo: slices of the wordmark's top and bottom edges travel out and thin. At rest it is fully spread.
-  function echoMotion() {
-    const W = A.wordmark, N = 7, GAP = 16, id = 'ec' + (++uid);
-    const defs = s('defs', {}, s('g', { id }, ...W.letters.map(L => s('path', { d: L.d }))));
-    const svg = s('svg', { class: 'echo', viewBox: `0 ${-N * GAP - 8} ${W.w} ${W.h + 2 * N * GAP + 16}`, 'aria-hidden': 'true' }, defs);
-    const slices = [];
-    for (let i = 1; i <= N; i++) {
-      const t = Math.max(2.2, 13 * Math.pow(0.78, i));
-      defs.append(s('clipPath', { id: `${id}t${i}` }, s('rect', { x: 0, y: 0, width: W.w, height: t })), s('clipPath', { id: `${id}b${i}` }, s('rect', { x: 0, y: W.h - 2 - t, width: W.w, height: t + 2 })));
-      for (const [clip, dir] of [[`${id}t${i}`, -1], [`${id}b${i}`, 1]]) {
-        const g = s('g', { fill: 'currentColor', transform: `translate(0 ${dir * i * GAP})` }, s('g', { 'clip-path': `url(#${clip})` }, s('use', { href: '#' + id })));
-        svg.append(g); slices.push({ g, to: dir * i * GAP, i });
-      }
-    }
-    const main = wordmark();
-    svg.append(s('g', { class: 'wm', fill: 'currentColor' }, ...main.childNodes));
-    let busy = 0;
-    const play = () => {
-      if (reduce || !window.gsap || document.hidden || performance.now() < busy) return;
-      busy = performance.now() + 1300;                       // let one spring finish before the next
-      slices.forEach(({ g, to, i }) => gsap.fromTo(g, { attr: { transform: 'translate(0 0)' } }, { attr: { transform: `translate(0 ${to})` }, duration: 0.9, delay: i * 0.05, ease: 'elastic.out(1, 0.55)', overwrite: true }));
-    };
-    return { svg, play };
-  }
 
-  window.Fresh = { A, h, s, reduce, PRODUCE, KITS, PRICE, tok, money, wordmark, symbol, icon, arrow, doodle, echo, mono, Box, chrome, toast, kitCard, stepper, weightWave, squishy, ticker, stackMarquee, logoBuild, inView, firstView, orange, sliceWave, echoMotion };
+  window.Fresh = { A, h, s, reduce, PRODUCE, KITS, PRICE, tok, money, wordmark, symbol, icon, arrow, doodle, echo, mono, Box, chrome, toast, kitCard, stepper, weightWave, squishy, ticker, stackMarquee, logoBuild, inView, firstView, orange, sliceWave };
 })();
