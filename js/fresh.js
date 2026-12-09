@@ -60,14 +60,17 @@
   function symbol(opts = {}) {
     const S = A.symbol;
     const svg = s('svg', { class: 'sym' + (opts.class ? ' ' + opts.class : ''), viewBox: `0 0 ${S.w} ${S.h}`, role: 'img', 'aria-label': 'Freshly halved orange' });
+    const id = 'sy' + (++uid), box = opts.grain === false ? null : boxOf('symbol', S.dome + ' ' + S.bowl);
     const leaf = s('g', { class: 'sym-leaf-g', style: { transformOrigin: `${S.leafBase[0]}px ${S.leafBase[1]}px` } }, s('path', { class: 'sym-leaf', d: S.leaf }));
-    const dome = s('g', { class: 'sym-dome', style: { transformOrigin: `24px ${S.cutTop}px` } }, s('path', { class: 'sym-orange', d: S.dome }));
-    const bowl = s('g', { class: 'sym-bowl' }, s('path', { class: 'sym-orange', d: S.bowl }));
+    const dome = s('g', { class: 'sym-dome', style: { transformOrigin: `24px ${S.cutTop}px` } }, s('path', { class: 'sym-orange', d: S.dome }), box && grain('orange', box, id + 'd'));
+    const bowl = s('g', { class: 'sym-bowl' }, s('path', { class: 'sym-orange', d: S.bowl }), box && grain('orange', box, id + 'b'));
+    if (box) svg.append(s('defs', {}, s('clipPath', { id: id + 'd' }, s('path', { d: S.dome })), s('clipPath', { id: id + 'b' }, s('path', { d: S.bowl }))));
     svg.append(bowl, dome, leaf);
     return svg;
   }
   // Scan grain: the surface of a real scan (peel pores, seeds, veins), stripped of its own color and light,
-  // laid over the flat brand color inside the shape. The colors stay blocked; only the texture comes through.
+  // laid over the flat brand color and filling the whole shape. The colors stay blocked; only the texture comes through.
+  // Every icon carries it; shapes that are not produce take the orange's peel.
   const GRAIN = new Set(['apple', 'orange', 'lemon', 'blueberry', 'carrot', 'beet', 'strawberry', 'kale', 'cucumber']);
   const boxes = {};
   function boxOf(key, d) {                                   // the drawn extent of a shape, measured once
@@ -76,12 +79,12 @@
     document.documentElement.append(probe); const b = p.getBBox(); probe.remove();
     return (boxes[key] = { x: b.x, y: b.y, width: b.width, height: b.height });
   }
-  const grain = (name, box, clip) => s('image', { class: 'grain', href: `img/scan/${name}.jpg`, ...box, preserveAspectRatio: 'none', 'clip-path': `url(#${clip})` });
+  const grain = (name, box, clip) => s('image', { class: 'grain', href: `img/scan/${GRAIN.has(name) ? name : 'orange'}.jpg`, ...box, preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#${clip})` });
 
   function icon(name, opts = {}) {
     const B = A.blocks[name]; if (!B) throw new Error('no icon ' + name);
     const mid = (B.cut[0] + B.cut[1]) / 2, id = 'ic' + (++uid);
-    const tex = opts.grain && GRAIN.has(name) ? boxOf(name, B.d) : null;
+    const tex = opts.grain === false ? null : boxOf(name, B.d);
     const half = clip => s('g', { 'clip-path': `url(#${clip})` }, s('path', { d: B.d }), tex && grain(name, tex, id + 's'));
     const svg = s('svg', { class: 'icon' + (opts.class ? ' ' + opts.class : ''), viewBox: '0 0 240 240', 'aria-hidden': 'true' },
       s('defs', {},
@@ -362,7 +365,7 @@
 
   // The orange has four moves: cut, blend, pour, deliver. Each is one pass that ends where it began,
   // so a page can chain them or fire one as feedback. The frame (viewBox) decides where "out of sight" is.
-  function orange({ viewBox = '-80 -54 400 400', grain: grained = false } = {}) {
+  function orange({ viewBox = '-80 -54 400 400', grain: grained = true } = {}) {
     const S = A.symbol, spin = `${S.w / 2} ${S.h - S.w / 2}`, HINGE = `24 ${S.cutTop}`, LEAF = S.leafBase.join(' ');
     const [vx, , vw] = viewBox.split(' ').map(Number), off = vx + vw + 20;
     const id = 'or' + (++uid), box = grained ? boxOf('symbol', S.dome + ' ' + S.bowl) : null;   // one scan across both halves
